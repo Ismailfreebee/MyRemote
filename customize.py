@@ -46,12 +46,14 @@ BUILTIN = {"hide-powered-by-me": "Y"}     # no "Powered by RustDesk" link on the
 def edit(path, *changes):
     f = SRC / path
     text = f.read_bytes().decode("utf-8")
+    crlf = "\r\n" in text               # Git on Windows checks files out with CRLF
+    text = text.replace("\r\n", "\n")
     for old, new, times in changes:
         found = text.count(old)
         if found != times:
             sys.exit(f"{path}: expected {times} of {old!r}, found {found}. RustDesk changed; update customize.py")
         text = text.replace(old, new)
-    f.write_bytes(text.encode("utf-8"))
+    f.write_bytes((text.replace("\n", "\r\n") if crlf else text).encode("utf-8"))
     print("edited", path)
 
 
